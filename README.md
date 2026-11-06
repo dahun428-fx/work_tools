@@ -29,6 +29,12 @@ npx skills add dahun428-fx/work_tools --list
 | [`spec-tone`](skills/spec-tone) | 기획서·보고서의 AI스러운 문체(과한 비유, 근거보다 센 단정, 자기 해설)를 실무 담당자 어투로 고친다 | 없음 |
 | [`grill-plan`](skills/grill-plan) | 붙여넣은 기획서를 질문 하나씩 검증하는 인터뷰를 진행하고, 확정된 결정을 계획 문서로 정리한다 | `grill-me` (선택, 외부) |
 
+### 기술 문서
+
+| 스킬 | 하는 일 | 의존 스킬 |
+|---|---|---|
+| [`dev-guide-tone`](skills/dev-guide-tone) | 개발자 가이드·기술 표준·API 문서의 용어와 문체를 통일한다. 제목은 기술 개념 명사구, 본문은 합니다체, 공식 명칭은 원문, 비유는 실제 개념으로 바꾸고 Identity·Credential·Secret 같은 용어를 구분한다 | 없음 |
+
 ### 개발 흐름
 
 | 스킬 | 하는 일 | 의존 스킬 |
