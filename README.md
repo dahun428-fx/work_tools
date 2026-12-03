@@ -34,6 +34,7 @@ npx skills add dahun428-fx/work_tools --list
 | 스킬 | 하는 일 | 의존 스킬 |
 |---|---|---|
 | [`dev-guide-tone`](skills/dev-guide-tone) | 개발자 가이드·기술 표준·API 문서의 용어와 문체를 통일한다. 제목은 기술 개념 명사구, 본문은 합니다체, 공식 명칭은 원문, 비유는 실제 개념으로 바꾸고 Identity·Credential·Secret 같은 용어를 구분한다 | 없음 |
+| [`design-hub`](skills/design-hub) | 코드와 예정된 설계를 읽어 화면·흐름·API·데이터·결정을 서로 연결한 정적 HTML 허브로 만든다. 항목마다 구현됨·예정·확인 필요를 표시하고, 끊긴 링크가 있으면 빌드가 실패한다 | 없음 |
 
 ### 개발 흐름
 

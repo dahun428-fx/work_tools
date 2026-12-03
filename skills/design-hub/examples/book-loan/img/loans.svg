@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="316" viewBox="0 0 358 316" font-family="system-ui, sans-serif">
+<rect width="358" height="316" fill="#fbfaf6"/>
+<text x="20" y="40" font-size="20" fill="#20262e" font-weight="700" text-anchor="start">내 대출</text>
+<text x="338" y="40" font-size="14" fill="#59636f" font-weight="400" text-anchor="end">5권 중 2권</text>
+<circle cx="252" cy="35" r="10" fill="#b3321f"/><text x="252" y="39" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<path d="M20 178H338" stroke="#d9dcd6"/>
+<rect x="20" y="68" width="40" height="56" fill="#7fa99b"/>
+<text x="74" y="88" font-size="16" fill="#20262e" font-weight="600" text-anchor="start">바다로 가는 길</text>
+<text x="74" y="110" font-size="14" fill="#59636f" font-weight="400" text-anchor="start">1월 29일까지</text>
+<rect x="74" y="126" width="68" height="34" rx="5" fill="#fff" stroke="#2d5d50"/><text x="108.0" y="148" font-size="14" fill="#2d5d50" font-weight="600" text-anchor="middle">연장</text>
+<rect x="152" y="126" width="68" height="34" rx="5" fill="#2d5d50" stroke="#2d5d50"/><text x="186.0" y="148" font-size="14" fill="#fff" font-weight="600" text-anchor="middle">반납</text>
+<path d="M20 302H338" stroke="#d9dcd6"/>
+<rect x="20" y="192" width="40" height="56" fill="#b98b82"/>
+<text x="74" y="212" font-size="16" fill="#20262e" font-weight="600" text-anchor="start">골목의 빵집</text>
+<text x="74" y="234" font-size="14" fill="#59636f" font-weight="400" text-anchor="start">1월 20일까지, 연장함</text>
+<rect x="74" y="250" width="68" height="34" rx="5" fill="#2d5d50" stroke="#2d5d50"/><text x="108.0" y="272" font-size="14" fill="#fff" font-weight="600" text-anchor="middle">반납</text>
+<circle cx="174" cy="105" r="10" fill="#b3321f"/><text x="174" y="109" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="74" cy="126" r="10" fill="#b3321f"/><text x="74" y="130" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<circle cx="220" cy="126" r="10" fill="#b3321f"/><text x="220" y="130" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+</svg>

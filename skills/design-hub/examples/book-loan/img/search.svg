@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="388" viewBox="0 0 358 388" font-family="system-ui, sans-serif">
+<rect width="358" height="388" fill="#fbfaf6"/>
+<text x="20" y="40" font-size="20" fill="#20262e" font-weight="700" text-anchor="start">책 찾기</text>
+<rect x="20" y="60" width="318" height="42" rx="5" fill="#fff" stroke="#8a938f"/>
+<text x="34" y="87" font-size="15" fill="#20262e" font-weight="400" text-anchor="start">바다</text>
+<circle cx="338" cy="60" r="10" fill="#b3321f"/><text x="338" y="64" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<path d="M20 196H338" stroke="#d9dcd6"/>
+<rect x="20" y="124" width="40" height="56" fill="#7fa99b"/>
+<text x="74" y="148" font-size="16" fill="#20262e" font-weight="600" text-anchor="start">바다로 가는 길</text>
+<text x="74" y="170" font-size="14" fill="#59636f" font-weight="400" text-anchor="start">김가람</text>
+<rect x="270" y="134" width="68" height="34" rx="5" fill="#2d5d50" stroke="#2d5d50"/><text x="304.0" y="156" font-size="14" fill="#fff" font-weight="600" text-anchor="middle">빌리기</text>
+<path d="M20 280H338" stroke="#d9dcd6"/>
+<rect x="20" y="208" width="40" height="56" fill="#c9a66b"/>
+<text x="74" y="232" font-size="16" fill="#20262e" font-weight="600" text-anchor="start">겨울 바다 식물</text>
+<text x="74" y="254" font-size="14" fill="#59636f" font-weight="400" text-anchor="start">이누리</text>
+<rect x="270" y="218" width="68" height="34" rx="5" fill="#fff" stroke="#2d5d50"/><text x="304.0" y="240" font-size="14" fill="#2d5d50" font-weight="600" text-anchor="middle">예약</text>
+<path d="M20 364H338" stroke="#d9dcd6"/>
+<rect x="20" y="292" width="40" height="56" fill="#8c9fc0"/>
+<text x="74" y="316" font-size="16" fill="#20262e" font-weight="600" text-anchor="start">작은 바다 이야기</text>
+<text x="74" y="338" font-size="14" fill="#59636f" font-weight="400" text-anchor="start">박한별</text>
+<rect x="270" y="302" width="68" height="34" rx="5" fill="#2d5d50" stroke="#2d5d50"/><text x="304.0" y="324" font-size="14" fill="#fff" font-weight="600" text-anchor="middle">빌리기</text>
+<circle cx="188" cy="142" r="10" fill="#b3321f"/><text x="188" y="146" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="270" cy="134" r="10" fill="#b3321f"/><text x="270" y="138" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<circle cx="270" cy="218" r="10" fill="#b3321f"/><text x="270" y="222" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+</svg>
