@@ -1,0 +1,202 @@
+"""가상의 도서관 대출 앱 '책마루'로 채운 예시. 서비스, 파일 경로, 수치는 모두 지어낸 것이다."""
+
+SITE = {
+    "name": "책마루 대출",
+    "updated": "2026-01-15",
+    "intro": "작은 도서관 회원이 휴대폰으로 책을 빌리고 반납하는 앱입니다. 지금은 대출, 반납, 연장이 동작하고, 다음 단계로 예약과 연체 메일을 만듭니다. 설계 허브 예시를 위해 지어낸 서비스입니다.",
+}
+
+CHAPTERS = [
+    {"id": "screens", "title": "화면", "items": [
+        {"id": "scr-search", "title": "책 찾기", "status": "구현됨", "source": "`web/search.js`", "body": [
+            "제목이나 지은이로 책을 찾아 바로 빌립니다.",
+            {"image": "img/search.svg", "alt": "책 찾기 화면 그림. 번호 1부터 4까지 아래 표와 대응"},
+            [("번호", "보이는 것", "데이터", "동작"),
+             ("1", "검색창", "`q`", "두 글자부터 [책 검색](#api-books) 호출"),
+             ("2", "책 제목과 지은이", "`title`, `author`", "없음"),
+             ("3", "빌리기", "`available`이 참", "[대출](#api-loan) 호출 후 내 대출로 이동"),
+             ("4", "예약", "`available`이 거짓", "예정. [예약](#api-hold) 호출")],
+        ]},
+        {"id": "scr-loans", "title": "내 대출", "status": "구현됨", "source": "`web/loans.js`", "body": [
+            "빌린 책과 반납 예정일을 보고 연장하거나 반납합니다.",
+            {"image": "img/loans.svg", "alt": "내 대출 화면 그림. 번호 1부터 4까지 아래 표와 대응"},
+            [("번호", "보이는 것", "데이터", "동작"),
+             ("1", "빌린 권수", "대출 건수와 [대출 한도](#rule-limit)", "없음"),
+             ("2", "반납 예정일", "`due_on`", "지나면 연체로 표시"),
+             ("3", "연장", "`extended`가 거짓", "[연장](#api-extend) 호출"),
+             ("4", "반납", "`loan_id`", "[반납](#api-return) 호출")],
+        ]},
+    ]},
+    {"id": "flows", "title": "흐름", "items": [
+        {"id": "flow-loan", "title": "책 빌리기", "status": "구현됨", "source": "`server/loans.py`", "body": [
+            "서버가 한도와 연체를 확인한 뒤 대출을 저장합니다.",
+            {"lanes": ["화면", "서버", "저장"],
+             "nodes": {"search": (0, 0, "책 찾기", "빌리기 누름", "scr-search"),
+                       "mine": (0, 2, "내 대출", "새 대출 표시", "scr-loans"),
+                       "api": (1, 0, "대출 API", "POST /api/loans", "api-loan"),
+                       "check": (1, 1, "대출 조건 확인", "한도, 연체", "rule-limit"),
+                       "db": (2, 1, "loans", "대출 한 줄 추가", "tb-loans")},
+             "edges": [("search", "api", "책 번호를 보냄"),
+                       ("api", "check", "회원의 현재 대출을 조회"),
+                       ("check", "db", "조건을 통과하면 저장. 반납 예정일은 [대출 기간](#rule-period)으로 계산"),
+                       ("api", "mine", "저장한 대출을 응답으로 돌려줌"),
+                       ("check", "search", "[오류 응답](#err-codes)의 문구를 표시", "실패")]},
+        ]},
+        {"id": "flow-hold", "title": "예약한 책 받기", "status": "예정", "body": [
+            "반납된 책에 예약이 있으면 첫 번째 예약자에게 메일을 보냅니다.",
+            {"lanes": ["회원", "서버", "저장 · 외부"],
+             "nodes": {"ret": (0, 0, "반납하는 회원", "반납 누름", "scr-loans"),
+                       "next": (0, 3, "예약한 회원", "메일을 받음"),
+                       "api": (1, 0, "반납 API", "기존 API에 추가", "api-return"),
+                       "pick": (1, 1, "다음 예약 찾기", "먼저 예약한 순서", "rule-hold"),
+                       "holds": (2, 1, "holds", "상태를 바꿈", "tb-holds"),
+                       "mail": (2, 3, "메일 서버", "SMTP", "sys-mail")},
+             "edges": [("ret", "api", "반납 요청"),
+                       ("api", "pick", "반납 저장이 끝난 뒤 실행"),
+                       ("pick", "holds", "첫 예약을 `ready`로 바꿈"),
+                       ("pick", "mail", "수령 기한을 적어 발송 요청. 기한은 [D1](#D1)"),
+                       ("mail", "next", "메일 전달"),
+                       ("mail", "pick", "발송 실패는 기록하고 다음 날 다시 보냄", "실패")]},
+        ]},
+    ]},
+    {"id": "system", "title": "시스템", "items": [
+        {"id": "sys-map", "title": "지금 구성", "status": "구현됨", "source": "`deploy/compose.yml`", "body": [
+            "서버 한 대에서 실행합니다.",
+            {"nodes": {"web": (0, 0, "웹 화면", "정적 파일", "scr-search"),
+                       "server": (0, 1, "대출 서버", "Python", "api-loan"),
+                       "db": (0, 2, "SQLite", "파일 하나", "tb-loans")},
+             "edges": [("web", "server", "HTTPS로 JSON 요청"),
+                       ("server", "db", "읽고 쓰기")]},
+        ]},
+        {"id": "sys-mail", "title": "추가할 메일 구성", "status": "예정", "body": [
+            "메일 작업은 대출 서버와 따로 실행해 메일 서버가 멈춰도 대출에 영향이 없게 합니다.",
+            {"nodes": {"server": (0, 0, "대출 서버", "예약 메일 요청", "flow-hold"),
+                       "db": (0, 1, "SQLite", "파일 하나", "tb-loans"),
+                       "job": (1, 0, "메일 작업", "하루 한 번", "rule-late"),
+                       "smtp": (1, 1, "메일 서버", "SMTP", "D4")},
+             "edges": [("server", "job", "예약 메일 요청"),
+                       ("job", "db", "연체된 대출 조회"),
+                       ("job", "smtp", "메일 발송"),
+                       ("smtp", "job", "발송 실패", "실패")]},
+        ]},
+    ]},
+    {"id": "states", "title": "상태", "items": [
+        {"id": "st-loan", "title": "대출", "status": "구현됨", "source": "`server/models.py`", "body": [
+            "연체는 저장하지 않고 반납 예정일과 오늘 날짜를 비교해 정합니다.",
+            {"nodes": {"on": (0, 0, "대출 중", "returned_on 없음"),
+                       "late": (0, 1, "연체", "due_on < 오늘", "rule-late"),
+                       "done": (0, 2, "반납 완료", "returned_on 있음")},
+             "edges": [("on", "late", "반납 예정일 다음 날 00:00"),
+                       ("on", "done", "[반납](#api-return)"),
+                       ("late", "done", "[반납](#api-return)")]},
+        ]},
+        {"id": "st-hold", "title": "예약", "status": "예정", "body": [
+            {"nodes": {"wait": (0, 0, "대기", "waiting"),
+                       "ready": (0, 1, "수령 가능", "ready"),
+                       "done": (0, 2, "수령 완료", "done"),
+                       "gone": (1, 1, "만료", "expired")},
+             "edges": [("wait", "ready", "책이 반납되고 내 차례가 됨"),
+                       ("ready", "done", "기한 안에 빌림"),
+                       ("ready", "gone", "수령 기한이 지남. 기한은 [D1](#D1)")]},
+        ]},
+    ]},
+    {"id": "api", "title": "API", "items": [
+        {"id": "api-books", "title": "책 검색", "status": "구현됨", "source": "`server/books.py`", "body": [
+            "`GET /api/books?q=` 제목과 지은이에서 찾아 최대 20권을 돌려줍니다.",
+            [("위치", "필드", "타입", "뜻"),
+             ("요청", "`q`", "string", "검색어. 두 글자 이상"),
+             ("응답", "`book_id`", "number", "[books](#tb-books)의 키"),
+             ("응답", "`available`", "boolean", "지금 빌릴 수 있는지")],
+        ]},
+        {"id": "api-loan", "title": "대출", "status": "구현됨", "source": "`server/loans.py`", "body": [
+            "`POST /api/loans` [대출 한도](#rule-limit)를 확인하고 대출을 만듭니다.",
+            [("위치", "필드", "타입", "뜻"),
+             ("요청", "`book_id`", "number", "빌릴 책"),
+             ("응답", "`loan_id`", "number", "새 대출"),
+             ("응답", "`due_on`", "date", "반납 예정일")],
+            "오류는 [오류 응답](#err-codes)을 따릅니다.",
+        ]},
+        {"id": "api-return", "title": "반납", "status": "구현됨", "source": "`server/loans.py`", "body": [
+            "`POST /api/loans/{loan_id}/return` 반납일을 저장합니다. 이미 반납한 대출이면 바꾸지 않고 200을 돌려줍니다.",
+        ]},
+        {"id": "api-extend", "title": "연장", "status": "구현됨", "source": "`server/loans.py`", "body": [
+            "`POST /api/loans/{loan_id}/extend` 반납 예정일을 늦춥니다. 조건은 [대출 기간](#rule-period)에 있습니다.",
+        ]},
+        {"id": "api-hold", "title": "예약", "status": "예정", "body": [
+            "`POST /api/holds` 대출 중인 책을 예약합니다. 순서는 [예약 순서](#rule-hold)를 따릅니다.",
+            [("위치", "필드", "타입", "뜻"),
+             ("요청", "`book_id`", "number", "예약할 책"),
+             ("응답", "`position`", "number", "예약 순번. 1이면 다음 차례")],
+        ]},
+    ]},
+    {"id": "data", "title": "데이터", "items": [
+        {"id": "tb-books", "title": "books", "status": "구현됨", "source": "`server/schema.sql`", "body": [
+            [("열", "타입", "뜻"),
+             ("`book_id`", "integer", "기본 키"),
+             ("`title`", "text", "제목"),
+             ("`author`", "text", "지은이")],
+        ]},
+        {"id": "tb-loans", "title": "loans", "status": "구현됨", "source": "`server/schema.sql`", "body": [
+            [("열", "타입", "뜻"),
+             ("`loan_id`", "integer", "기본 키"),
+             ("`member_id`", "integer", "빌린 회원"),
+             ("`book_id`", "integer", "[books](#tb-books)의 키"),
+             ("`due_on`", "date", "반납 예정일"),
+             ("`extended`", "boolean", "연장했는지"),
+             ("`returned_on`", "date", "반납일. 없으면 [대출 중](#st-loan)")],
+        ]},
+        {"id": "tb-holds", "title": "holds", "status": "예정", "body": [
+            [("열", "타입", "뜻"),
+             ("`hold_id`", "integer", "기본 키. 순서 기준"),
+             ("`member_id`", "integer", "예약한 회원"),
+             ("`book_id`", "integer", "[books](#tb-books)의 키"),
+             ("`state`", "text", "[예약 상태](#st-hold)")],
+        ]},
+    ]},
+    {"id": "rules", "title": "규칙", "items": [
+        {"id": "rule-limit", "title": "대출 한도", "status": "구현됨", "source": "`server/rules.py`", "body": [
+            "한 사람이 동시에 5권까지 빌립니다. 연체된 책이 한 권이라도 있으면 새로 빌릴 수 없습니다.",
+        ]},
+        {"id": "rule-period", "title": "대출 기간", "status": "구현됨", "source": "`server/rules.py`", "body": [
+            "빌린 날부터 14일째 되는 날이 반납 예정일입니다. 반납 예정일까지 한 번, 7일 연장할 수 있습니다.",
+            "예약이 있는 책의 연장은 정해지지 않았습니다. [D2](#D2)",
+        ]},
+        {"id": "rule-hold", "title": "예약 순서", "status": "예정", "body": [
+            "먼저 예약한 사람부터 받습니다. 한 사람이 같은 책을 두 번 예약할 수 없습니다.",
+        ]},
+        {"id": "rule-late", "title": "연체 메일", "status": "예정", "body": [
+            "반납 예정일 다음 날 09:00에 한 번 보냅니다. 하루 기준은 한국 시각 00:00입니다.",
+        ]},
+    ]},
+    {"id": "access", "title": "권한 · 오류", "items": [
+        {"id": "acc-roles", "title": "권한", "status": "확인 필요", "body": [
+            "코드에는 회원 권한만 있습니다. 사서용 기능을 만들지는 [D3](#D3)에서 정합니다.",
+            [("기능", "비회원", "회원"),
+             ("책 검색", "가능", "가능"),
+             ("대출, 연장, 반납", "불가", "자기 대출만")],
+        ]},
+        {"id": "err-codes", "title": "오류 응답", "status": "구현됨", "source": "`server/errors.py`", "body": [
+            [("상태", "코드", "언제", "화면 문구"),
+             ("401", "`login_required`", "로그인하지 않음", "로그인해 주세요."),
+             ("403", "`has_overdue`", "연체된 책이 있음", "연체된 책을 먼저 반납해 주세요."),
+             ("409", "`already_loaned`", "다른 사람이 먼저 빌림", "방금 대출된 책입니다."),
+             ("409", "`limit_reached`", "[대출 한도](#rule-limit)를 넘음", "5권까지 빌릴 수 있습니다.")],
+        ]},
+    ]},
+    {"id": "plan", "title": "계획 · 결정", "items": [
+        {"id": "D1", "title": "예약한 책을 며칠 동안 맡아 둘까", "status": "확인 필요",
+         "choice": "3일", "reason": "주말이 끼어도 하루는 들를 수 있고, 다음 예약자가 오래 기다리지 않습니다."},
+        {"id": "D2", "title": "예약이 있는 책도 연장할 수 있을까", "status": "확인 필요",
+         "choice": "연장할 수 없음", "reason": "연장을 허용하면 예약자가 반납일을 알 수 없습니다."},
+        {"id": "D3", "title": "사서용 화면을 이번에 만들까", "status": "확인 필요",
+         "choice": "만들지 않음", "reason": "예약은 회원 화면만으로 동작하고, 책 등록은 지금처럼 스크립트로 할 수 있습니다."},
+        {"id": "D4", "title": "메일은 무엇으로 보낼까", "status": "예정",
+         "choice": "도서관이 쓰는 SMTP 서버", "reason": "하루 발송량이 적어 별도 서비스가 필요 없습니다."},
+        {"id": "plan-order", "title": "구현 순서", "status": "예정", "body": [
+            [("순서", "만드는 것", "확인 기준"),
+             ("1", "[holds](#tb-holds)와 [예약 API](#api-hold)", "같은 책을 두 번 예약하면 거절됨"),
+             ("2", "[예약한 책 받기](#flow-hold)", "반납하면 첫 예약자만 메일을 받음"),
+             ("3", "[연체 메일](#rule-late)", "같은 대출에 메일이 한 번만 감")],
+        ]},
+    ]},
+]
